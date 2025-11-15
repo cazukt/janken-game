@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>じゃんけんゲーム</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 600px;
+        width: 100%;
+        text-align: center;
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 30px;
+        font-size: 2.5em;
+      }
+
+      .score-board {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: #f5f5f5;
+        border-radius: 10px;
+        animation: scoreBoardFadeIn 0.8s ease-out;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .score-board:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        background: #eeeeee;
+      }
+
+      @keyframes scoreBoardFadeIn {
+        0% {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .score-item {
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+        padding: 10px;
+        border-radius: 8px;
+      }
+
+      .score-item:hover {
+        background: rgba(102, 126, 234, 0.1);
+        transform: scale(1.05);
+      }
+
+      .score-label {
+        font-size: 0.9em;
+        color: #666;
+        margin-bottom: 5px;
+        animation: labelPulse 3s ease-in-out infinite;
+      }
+
+      @keyframes labelPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+
+      .score-value {
+        font-size: 2em;
+        font-weight: bold;
+        color: #667eea;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .score-value.updated {
+        animation: scoreUpdate 0.6s ease-out;
+      }
+
+      @keyframes scoreUpdate {
+        0% {
+          transform: scale(1);
+        }
+        30% {
+          transform: scale(1.3) rotate(5deg);
+          color: #4caf50;
+        }
+        60% {
+          transform: scale(1.1) rotate(-5deg);
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          color: #667eea;
+        }
+      }
+
+      .score-value.win-updated {
+        animation: winScoreUpdate 0.8s ease-out;
+      }
+
+      @keyframes winScoreUpdate {
+        0% {
+          transform: scale(1);
+        }
+        25% {
+          transform: scale(1.4) rotate(10deg);
+          color: #4caf50;
+        }
+        50% {
+          transform: scale(1.2) rotate(-10deg);
+        }
+        75% {
+          transform: scale(1.1) rotate(5deg);
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          color: #667eea;
+        }
+      }
+
+      .score-value.loss-updated {
+        animation: lossScoreUpdate 0.6s ease-out;
+      }
+
+      @keyframes lossScoreUpdate {
+        0% {
+          transform: scale(1);
+        }
+        30% {
+          transform: scale(1.2) rotate(-5deg);
+          color: #f44336;
+        }
+        60% {
+          transform: scale(1.1) rotate(5deg);
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          color: #667eea;
+        }
+      }
+
+      .score-value.draw-updated {
+        animation: drawScoreUpdate 0.6s ease-out;
+      }
+
+      @keyframes drawScoreUpdate {
+        0% {
+          transform: scale(1);
+        }
+        30% {
+          transform: scale(1.2);
+          color: #ff9800;
+        }
+        60% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+          color: #667eea;
+        }
+      }
+
+      .choices {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+      }
+
+      .choice-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 15px;
+        padding: 20px 30px;
+        font-size: 1.2em;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        min-width: 120px;
+      }
+
+      .choice-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      .choice-btn:active {
+        transform: translateY(0);
+      }
+
+      /* グーボタン専用のアニメーション */
+      .rock-btn {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .rock-btn::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.5);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+      }
+
+      .rock-btn:active::before {
+        width: 300px;
+        height: 300px;
+      }
+
+      .rock-btn .rock-emoji {
+        display: inline-block;
+        animation: rockBounce 2s ease-in-out infinite;
+        transform-origin: center;
+      }
+
+      @keyframes rockBounce {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        25% {
+          transform: translateY(-5px) rotate(-5deg);
+        }
+        50% {
+          transform: translateY(0) rotate(0deg);
+        }
+        75% {
+          transform: translateY(-5px) rotate(5deg);
+        }
+      }
+
+      .rock-btn:hover {
+        animation: rockPulse 0.6s ease-in-out;
+      }
+
+      @keyframes rockPulse {
+        0% {
+          transform: translateY(-3px) scale(1);
+        }
+        50% {
+          transform: translateY(-3px) scale(1.1);
+        }
+        100% {
+          transform: translateY(-3px) scale(1);
+        }
+      }
+
+      .rock-btn:active {
+        animation: rockClick 0.3s ease-in-out;
+      }
+
+      @keyframes rockClick {
+        0% {
+          transform: scale(1) rotate(0deg);
+        }
+        50% {
+          transform: scale(0.95) rotate(-10deg);
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+        }
+      }
+
+      .result-area {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 10px;
+        min-height: 150px;
+      }
+
+      .player-choice,
+      .computer-choice {
+        font-size: 1.5em;
+        margin: 10px 0;
+        color: #333;
+      }
+
+      .result-message {
+        font-size: 2em;
+        font-weight: bold;
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 10px;
+      }
+
+      .win {
+        color: #4caf50;
+        background: #e8f5e9;
+      }
+
+      .lose {
+        color: #f44336;
+        background: #ffebee;
+      }
+
+      .draw {
+        color: #ff9800;
+        background: #fff3e0;
+      }
+
+      .emoji {
+        font-size: 3em;
+        margin: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🪨✂️📄 じゃんけんゲーム</h1>
+
+      <div class="score-board">
+        <div class="score-item">
+          <div class="score-label">勝ち</div>
+          <div class="score-value" id="wins">0</div>
+        </div>
+        <div class="score-item">
+          <div class="score-label">負け</div>
+          <div class="score-value" id="losses">0</div>
+        </div>
+        <div class="score-item">
+          <div class="score-label">引き分け</div>
+          <div class="score-value" id="draws">0</div>
+        </div>
+      </div>
+
+      <div class="choices">
+        <button class="choice-btn rock-btn" onclick="playGame('rock')">
+          <span class="rock-emoji">🪨</span> グー
+        </button>
+        <button class="choice-btn" onclick="playGame('scissors')">
+          ✂️ チョキ
+        </button>
+        <button class="choice-btn" onclick="playGame('paper')">📄 パー</button>
+      </div>
+
+      <div class="result-area" id="result-area">
+        <p>ボタンをクリックしてじゃんけんを始めましょう！</p>
+      </div>
+    </div>
+
+    <script>
+      let wins = 0;
+      let losses = 0;
+      let draws = 0;
+
+      const choices = {
+        rock: { name: "グー", emoji: "🪨" },
+        scissors: { name: "チョキ", emoji: "✂️" },
+        paper: { name: "パー", emoji: "📄" },
+      };
+
+      function playGame(playerChoice) {
+        const computerChoice = getComputerChoice();
+        const result = determineWinner(playerChoice, computerChoice);
+
+        displayResult(playerChoice, computerChoice, result);
+        updateScore(result);
+      }
+
+      function getComputerChoice() {
+        const choicesArray = Object.keys(choices);
+        const randomIndex = Math.floor(Math.random() * choicesArray.length);
+        return choicesArray[randomIndex];
+      }
+
+      function determineWinner(player, computer) {
+        if (player === computer) {
+          return "draw";
+        }
+
+        if (
+          (player === "rock" && computer === "scissors") ||
+          (player === "scissors" && computer === "paper") ||
+          (player === "paper" && computer === "rock")
+        ) {
+          return "win";
+        }
+
+        return "lose";
+      }
+
+      function displayResult(playerChoice, computerChoice, result) {
+        const resultArea = document.getElementById("result-area");
+        const player = choices[playerChoice];
+        const computer = choices[computerChoice];
+
+        let resultMessage = "";
+        let resultClass = "";
+
+        if (result === "win") {
+          resultMessage = "あなたの勝ち！🎉";
+          resultClass = "win";
+        } else if (result === "lose") {
+          resultMessage = "あなたの負け...😢";
+          resultClass = "lose";
+        } else {
+          resultMessage = "引き分け！🤝";
+          resultClass = "draw";
+        }
+
+        resultArea.innerHTML = `
+          <div class="player-choice">
+            <span class="emoji">${player.emoji}</span>
+            <div>あなた: ${player.name}</div>
+          </div>
+          <div class="computer-choice">
+            <span class="emoji">${computer.emoji}</span>
+            <div>コンピューター: ${computer.name}</div>
+          </div>
+          <div class="result-message ${resultClass}">
+            ${resultMessage}
+          </div>
+        `;
+      }
+
+      function updateScore(result) {
+        if (result === "win") {
+          wins++;
+          const winsElement = document.getElementById("wins");
+          winsElement.textContent = wins;
+          animateScoreUpdate(winsElement, "win-updated");
+        } else if (result === "lose") {
+          losses++;
+          const lossesElement = document.getElementById("losses");
+          lossesElement.textContent = losses;
+          animateScoreUpdate(lossesElement, "loss-updated");
+        } else {
+          draws++;
+          const drawsElement = document.getElementById("draws");
+          drawsElement.textContent = draws;
+          animateScoreUpdate(drawsElement, "draw-updated");
+        }
+      }
+
+      function animateScoreUpdate(element, animationClass) {
+        element.classList.remove(
+          "updated",
+          "win-updated",
+          "loss-updated",
+          "draw-updated"
+        );
+        void element.offsetWidth;
+        element.classList.add(animationClass);
+        setTimeout(() => {
+          element.classList.remove(animationClass);
+        }, 800);
+      }
+    </script>
+  </body>
+</html>
